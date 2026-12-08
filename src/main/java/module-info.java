@@ -3,8 +3,6 @@ module org.example.tugasakhirpbo {
     requires javafx.fxml;
     requires java.sql;
     requires org.postgresql.jdbc;
-    requires io.github.cdimascio.dotenv.java;
-
 
     opens com.example.tugasakhirpbo to javafx.fxml;
     exports com.example.tugasakhirpbo;

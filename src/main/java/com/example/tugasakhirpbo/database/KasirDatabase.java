@@ -98,7 +98,7 @@ public class KasirDatabase {
                 for (ItemKeranjang baris : item) {
                     detail.setLong(1, transaksiId);
                     detail.setInt(2, baris.getProduk().getId());
-                    detail.setString(3, baris.getNamaProduk());
+                    detail.setString(3, baris.getProduk().getNama());
                     detail.setBigDecimal(4, baris.getProduk().getHarga());
                     detail.setInt(5, baris.getJumlah());
                     detail.setBigDecimal(6, baris.getSubtotal());

@@ -4,19 +4,14 @@ import java.math.BigDecimal;
 
 public class ItemKeranjang {
     private final Produk produk;
-    private int jumlah;
+    private int jumlah = 1;
 
     public ItemKeranjang(Produk produk) {
         this.produk = produk;
-        this.jumlah = 1;
     }
 
     public Produk getProduk() {
         return produk;
-    }
-
-    public String getNamaProduk() {
-        return produk.getNama();
     }
 
     public int getJumlah() {

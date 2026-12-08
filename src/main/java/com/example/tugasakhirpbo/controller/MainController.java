@@ -3,11 +3,12 @@ package com.example.tugasakhirpbo.controller;
 import com.example.tugasakhirpbo.database.KasirDatabase;
 import com.example.tugasakhirpbo.model.ItemKeranjang;
 import com.example.tugasakhirpbo.model.Produk;
-import javafx.geometry.Pos;
+
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -18,11 +19,11 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 
 import java.math.BigDecimal;
+import java.sql.SQLException;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.sql.SQLException;
 
 public class MainController {
     @FXML
@@ -54,7 +55,8 @@ public class MainController {
 
     @FXML
     private void initialize() {
-        kolomProduk.setCellValueFactory(data -> new ReadOnlyStringWrapper(data.getValue().getNamaProduk()));
+        kolomProduk.setCellValueFactory(data ->
+                new ReadOnlyStringWrapper(data.getValue().getProduk().getNama()));
         kolomJumlah.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue().getJumlah()));
         kolomSubtotal.setCellValueFactory(data ->
                 new ReadOnlyStringWrapper(formatUang(data.getValue().getSubtotal())));
