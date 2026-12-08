@@ -15,7 +15,10 @@ Aplikasi membuat tabel `produk`, `transaksi`, dan `detail_transaksi` secara otom
 ## Struktur program
 
 - `MainApp` menjalankan aplikasi JavaFX.
-- `MainController` mengatur tampilan, keranjang, dan pembayaran.
+- `MainController` mengoordinasikan alur kasir, pembayaran, pembatalan, dan pembukaan riwayat.
+- `KatalogProdukView` mengatur pencarian dan tampilan kartu produk.
+- `KeranjangTableView` mengatur tabel, total, dan sorotan item pada keranjang.
+- `KeranjangBelanja` mengelola item, perubahan jumlah, serta perhitungan total keranjang.
 - `RiwayatController` mengatur jendela riwayat transaksi.
 - `Produk` dan `ItemKeranjang` menyimpan data produk serta item belanja.
 - `Transaksi` dan `DetailTransaksi` menyimpan data riwayat penjualan yang dibaca dari database.
@@ -24,7 +27,7 @@ Aplikasi membuat tabel `produk`, `transaksi`, dan `detail_transaksi` secara otom
 
 ## Konfigurasi dan menjalankan aplikasi
 
-Atur kredensial PostgreSQL pada konstanta `DB_URL`, `DB_USER`, dan `DB_PASSWORD` di `src/main/java/com/example/tugasakhirpbo/database/KoneksiDatabase.java`. Nilai awal URL adalah `jdbc:postgresql://localhost:5432/kasir_db` dan nama pengguna adalah `postgres`. Ganti `DB_PASSWORD` dengan password PostgreSQL Anda sebelum menjalankan aplikasi. Jangan unggah password asli ke repositori publik.
+Salin `database.properties.example` menjadi `database.properties` di folder root proyek, lalu sesuaikan `db.url`, `db.user`, dan `db.password` dengan konfigurasi PostgreSQL Anda. File `database.properties` diabaikan oleh Git agar password tidak ikut terunggah. Jika konfigurasi disimpan di lokasi lain, jalankan aplikasi dengan properti Java `-Dkasir.config=path/ke/database.properties`.
 
 Jalankan aplikasi dari folder root proyek:
 
