@@ -28,8 +28,8 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
+import javafx.animation.ScaleTransition;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.util.Duration;
@@ -230,7 +230,7 @@ public class MainController {
             kartu.setAlignment(Pos.CENTER);
             kartu.setPrefWidth(190);
             kartu.getStyleClass().add("kartu-produk");
-            kartu.setOnMouseClicked(event -> tambahKeKeranjang(produk));
+            // Kartu tidak merespons klik agar produk hanya bertambah lewat tombol "+ Tambah".
 
             Label nama = new Label(produk.getNama());
             nama.getStyleClass().add("kartu-nama");
@@ -243,9 +243,18 @@ public class MainController {
             tombolTambah.setMaxWidth(Double.MAX_VALUE);
             tombolTambah.setPrefHeight(34);
             tombolTambah.getStyleClass().addAll("tombol", "tombol-lembut");
-            tombolTambah.setOnAction(event -> tambahKeKeranjang(produk));
-            // Klik tombol tidak diteruskan ke kartu agar produk tidak bertambah dua kali.
-            tombolTambah.addEventHandler(MouseEvent.MOUSE_CLICKED, MouseEvent::consume);
+
+            // Animasi efek tekan khusus untuk tombol tambah
+            tombolTambah.setOnAction(event -> {
+                ScaleTransition scale = new ScaleTransition(Duration.millis(100), tombolTambah);
+                scale.setToX(0.92);
+                scale.setToY(0.92);
+                scale.setAutoReverse(true);
+                scale.setCycleCount(2);
+                scale.play();
+
+                tambahKeKeranjang(produk);
+            });
 
             kartu.getChildren().addAll(nama, kategori, harga, tombolTambah);
             gridProduk.add(kartu, index % 3, index / 3);
