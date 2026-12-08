@@ -230,21 +230,12 @@
     -fx-border-color: -warna-garis;
     -fx-border-radius: 12;
     -fx-padding: 18;
-    -fx-cursor: hand;
     -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.05), 8, 0, 0, 2);
 }
 
 .kartu-produk:hover {
     -fx-border-color: -warna-utama-garis;
-    -fx-translate-y: -3;
     -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.20), 18, 0, 0, 6);
-}
-
-.kartu-produk:pressed {
-    -fx-translate-y: 0;
-    -fx-scale-x: 0.98;
-    -fx-scale-y: 0.98;
-    -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.15), 8, 0, 0, 2);
 }
 
 .kartu-nama {
