@@ -4,23 +4,35 @@ import com.example.tugasakhirpbo.database.KasirDatabase;
 import com.example.tugasakhirpbo.model.ItemKeranjang;
 import com.example.tugasakhirpbo.model.Produk;
 import com.example.tugasakhirpbo.util.FormatRupiah;
+import com.example.tugasakhirpbo.util.GayaDialog;
 
+import javafx.animation.PauseTransition;
+import javafx.beans.InvalidationListener;
+import javafx.beans.WeakInvalidationListener;
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
+import javafx.css.PseudoClass;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -58,6 +70,10 @@ public class MainController {
     private Stage jendelaRiwayat;
     private RiwayatController riwayatController;
 
+    private static final PseudoClass BARIS_BARU = PseudoClass.getPseudoClass("baru");
+    private final PauseTransition jedaSorot = new PauseTransition(Duration.millis(600));
+    private final ObjectProperty<ItemKeranjang> itemDisorot = new SimpleObjectProperty<>();
+
     @FXML
     private void initialize() {
         kolomProduk.setCellValueFactory(data ->
@@ -65,6 +81,18 @@ public class MainController {
         kolomJumlah.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue().getJumlah()));
         kolomSubtotal.setCellValueFactory(data ->
                 new ReadOnlyStringWrapper(formatUang(data.getValue().getSubtotal())));
+        tableKeranjang.setRowFactory(tabel -> {
+            TableRow<ItemKeranjang> baris = new TableRow<>();
+            InvalidationListener perbaruiSorot = observable -> baris.pseudoClassStateChanged(BARIS_BARU,
+                    baris.getItem() != null && baris.getItem() == itemDisorot.get());
+            baris.itemProperty().addListener(perbaruiSorot);
+            // Listener lemah supaya baris lama yang sudah dibuang tidak tertahan di memori.
+            itemDisorot.addListener(new WeakInvalidationListener(perbaruiSorot));
+            baris.getProperties().put("perbaruiSorot", perbaruiSorot);
+            return baris;
+        });
+        jedaSorot.setOnFinished(event -> itemDisorot.set(null));
+
         txtCari.textProperty().addListener((observable, lama, baru) -> tampilkanProduk(baru));
         txtBayar.textProperty().addListener((observable, lama, baru) -> perbaruiKembalian());
 
@@ -118,7 +146,26 @@ public class MainController {
 
     @FXML
     private void batalkanTransaksi() {
-        kosongkanKeranjang();
+        if (keranjang.isEmpty()) {
+            return;
+        }
+
+        ButtonType tombolBatalkan = new ButtonType("Ya, batalkan", ButtonBar.ButtonData.OK_DONE);
+        ButtonType tombolKembali = new ButtonType("Kembali", ButtonBar.ButtonData.CANCEL_CLOSE);
+        Alert konfirmasi = new Alert(Alert.AlertType.CONFIRMATION,
+                "Semua produk di keranjang akan dihapus.", tombolBatalkan, tombolKembali);
+        konfirmasi.setTitle("Batalkan transaksi");
+        konfirmasi.setHeaderText("Batalkan transaksi ini?");
+        GayaDialog.terapkan(konfirmasi);
+        // Enter memilih "Kembali" supaya keranjang tidak terhapus tanpa sengaja.
+        Button tombolYa = (Button) konfirmasi.getDialogPane().lookupButton(tombolBatalkan);
+        tombolYa.setDefaultButton(false);
+        tombolYa.getStyleClass().add("tombol-bahaya");
+        ((Button) konfirmasi.getDialogPane().lookupButton(tombolKembali)).setDefaultButton(true);
+
+        if (konfirmasi.showAndWait().orElse(tombolKembali) == tombolBatalkan) {
+            kosongkanKeranjang();
+        }
     }
 
     @FXML
@@ -138,6 +185,7 @@ public class MainController {
 
         if (keranjang.contains(item)) {
             tableKeranjang.getSelectionModel().select(item);
+            sorotBaris(item);
         }
     }
 
@@ -181,23 +229,37 @@ public class MainController {
             VBox kartu = new VBox(10);
             kartu.setAlignment(Pos.CENTER);
             kartu.setPrefWidth(190);
-            kartu.setStyle("-fx-background-color: white; -fx-background-radius: 12; -fx-padding: 18;");
+            kartu.getStyleClass().add("kartu-produk");
+            kartu.setOnMouseClicked(event -> tambahKeKeranjang(produk));
 
             Label nama = new Label(produk.getNama());
-            nama.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #334155;");
+            nama.getStyleClass().add("kartu-nama");
             Label kategori = new Label(produk.getKategori());
-            kategori.setStyle("-fx-font-size: 12px; -fx-text-fill: #64748B;");
+            kategori.getStyleClass().add("kartu-kategori");
             Label harga = new Label(formatUang(produk.getHarga()));
-            harga.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #2563EB;");
+            harga.getStyleClass().add("kartu-harga");
 
             Button tombolTambah = new Button("+ Tambah");
             tombolTambah.setMaxWidth(Double.MAX_VALUE);
-            tombolTambah.setStyle("-fx-background-color: #EFF6FF; -fx-text-fill: #2563EB; -fx-background-radius: 7;");
+            tombolTambah.setPrefHeight(34);
+            tombolTambah.getStyleClass().addAll("tombol", "tombol-lembut");
             tombolTambah.setOnAction(event -> tambahKeKeranjang(produk));
+            // Klik tombol tidak diteruskan ke kartu agar produk tidak bertambah dua kali.
+            tombolTambah.addEventHandler(MouseEvent.MOUSE_CLICKED, MouseEvent::consume);
 
             kartu.getChildren().addAll(nama, kategori, harga, tombolTambah);
             gridProduk.add(kartu, index % 3, index / 3);
             index++;
+        }
+
+        if (index == 0) {
+            Label kosong = new Label(filter.isEmpty()
+                    ? "Belum ada produk di database."
+                    : "Tidak ada produk dengan nama \"" + kataKunci.trim() + "\".\n"
+                    + "Periksa ejaan atau kosongkan kolom pencarian.");
+            kosong.getStyleClass().add("pesan-kosong");
+            kosong.setMaxWidth(Double.MAX_VALUE);
+            gridProduk.add(kosong, 0, 0, 3, 1);
         }
     }
 
@@ -207,11 +269,21 @@ public class MainController {
                 .findFirst()
                 .orElse(null);
         if (item == null) {
-            keranjang.add(new ItemKeranjang(produk));
+            item = new ItemKeranjang(produk);
+            keranjang.add(item);
         } else {
             item.tambahJumlah();
         }
         perbaruiKeranjang();
+        tableKeranjang.getSelectionModel().select(item);
+        tableKeranjang.scrollTo(item);
+        sorotBaris(item);
+    }
+
+    private void sorotBaris(ItemKeranjang item) {
+        itemDisorot.set(null);
+        itemDisorot.set(item);
+        jedaSorot.playFromStart();
     }
 
     private void perbaruiKeranjang() {
@@ -248,6 +320,7 @@ public class MainController {
 
     private void tampilkanPesan(Alert.AlertType tipe, String judul, String pesan) {
         Alert alert = new Alert(tipe);
+        GayaDialog.terapkan(alert);
         alert.setTitle(judul);
         alert.setHeaderText(null);
         alert.setContentText(pesan);

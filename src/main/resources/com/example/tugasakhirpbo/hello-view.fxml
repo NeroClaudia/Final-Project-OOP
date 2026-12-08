@@ -20,17 +20,16 @@
             fx:controller="com.example.tugasakhirpbo.controller.MainController"
             prefWidth="1100"
             prefHeight="720"
-            style="-fx-background-color: #F4F6FA;">
+            stylesheets="@app.css">
     <top>
-        <HBox alignment="CENTER_LEFT" style="-fx-background-color: white; -fx-padding: 18 25;">
+        <HBox alignment="CENTER_LEFT" styleClass="bilah-atas">
             <VBox spacing="4">
-                <Label text="KASIR SEDERHANA"
-                       style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #2563EB;"/>
-                <Label text="Point of Sale" style="-fx-font-size: 12px; -fx-text-fill: #64748B;"/>
+                <Label text="KASIR SEDERHANA" styleClass="judul-aplikasi"/>
+                <Label text="Point of Sale" styleClass="subjudul"/>
             </VBox>
             <Region HBox.hgrow="ALWAYS"/>
             <Button text="Riwayat Transaksi" onAction="#bukaRiwayat" prefHeight="38"
-                    style="-fx-background-color: #EFF6FF; -fx-text-fill: #2563EB; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 0 18;"/>
+                    styleClass="tombol, tombol-lembut"/>
         </HBox>
     </top>
     <center>
@@ -40,18 +39,18 @@
             </padding>
             <VBox spacing="15" HBox.hgrow="ALWAYS">
                 <VBox spacing="5">
-                    <Label text="Daftar Produk"
-                           style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #1E293B;"/>
-                    <Label text="Pilih produk untuk memasukkannya ke keranjang."
-                           style="-fx-font-size: 12px; -fx-text-fill: #64748B;"/>
+                    <Label text="Daftar Produk" styleClass="judul-bagian"/>
+                    <Label text="Klik kartu produk untuk memasukkannya ke keranjang." styleClass="subjudul"/>
                 </VBox>
-                <TextField fx:id="txtCari" promptText="Cari nama produk..."
-                           prefHeight="42"
-                           style="-fx-background-color: white; -fx-background-radius: 8; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-padding: 10;"/>
+                <TextField fx:id="txtCari" promptText="Cari nama produk..." prefHeight="42"
+                           styleClass="kolom-isian"/>
                 <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS"
-                            style="-fx-background-color: transparent; -fx-background: transparent; -fx-border-color: transparent;">
+                            styleClass="gulir-produk">
                     <content>
                         <GridPane fx:id="gridProduk" hgap="15" vgap="15">
+                            <padding>
+                                <Insets top="4" right="4" bottom="8" left="4"/>
+                            </padding>
                             <columnConstraints>
                                 <ColumnConstraints percentWidth="33.33" hgrow="ALWAYS"/>
                                 <ColumnConstraints percentWidth="33.33" hgrow="ALWAYS"/>
@@ -61,48 +60,50 @@
                     </content>
                 </ScrollPane>
             </VBox>
-            <VBox spacing="14" prefWidth="370" minWidth="330"
-                  style="-fx-background-color: white; -fx-background-radius: 12; -fx-padding: 20;">
-                <Label text="Keranjang"
-                       style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #1E293B;"/>
-                <TableView fx:id="tableKeranjang" VBox.vgrow="ALWAYS" prefHeight="280"
-                           style="-fx-border-color: #E2E8F0; -fx-border-radius: 8;">
+            <VBox spacing="14" prefWidth="370" minWidth="330" styleClass="panel">
+                <Label text="Keranjang" styleClass="judul-bagian"/>
+                <TableView fx:id="tableKeranjang" VBox.vgrow="ALWAYS" prefHeight="280" minHeight="120" styleClass="tabel">
+                    <placeholder>
+                        <Label text="Keranjang masih kosong.&#10;Klik produk di sebelah kiri untuk menambahkannya."/>
+                    </placeholder>
                     <columns>
                         <TableColumn fx:id="kolomProduk" text="Produk" prefWidth="135"/>
-                        <TableColumn fx:id="kolomJumlah" text="Qty" prefWidth="45"/>
-                        <TableColumn fx:id="kolomSubtotal" text="Subtotal" prefWidth="145"/>
+                        <TableColumn fx:id="kolomJumlah" text="Qty" prefWidth="56"/>
+                        <TableColumn fx:id="kolomSubtotal" text="Subtotal" prefWidth="132"/>
                     </columns>
                 </TableView>
                 <Button text="Kurangi" onAction="#kurangiItem"
-                        maxWidth="Infinity" prefHeight="34"
-                        style="-fx-background-color: #FFF7ED; -fx-text-fill: #EA580C; -fx-font-weight: bold; -fx-background-radius: 8;"/>
+                        maxWidth="Infinity" prefHeight="36" minHeight="-Infinity"
+                        styleClass="tombol, tombol-kurangi"/>
                 <Separator/>
                 <HBox alignment="CENTER_LEFT">
-                    <Label text="Subtotal" style="-fx-text-fill: #64748B;"/>
+                    <Label text="Subtotal" styleClass="teks-redup"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Label fx:id="lblSubtotal" text="Rp0" style="-fx-font-weight: bold;"/>
+                    <Label fx:id="lblSubtotal" text="Rp0" styleClass="nilai"/>
                 </HBox>
                 <HBox alignment="CENTER_LEFT">
-                    <Label text="Total" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+                    <Label text="Total" styleClass="label-total"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Label fx:id="lblTotal" text="Rp0"
-                           style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #2563EB;"/>
+                    <Label fx:id="lblTotal" text="Rp0" styleClass="nilai-total"/>
                 </HBox>
-                <Label text="Uang Pembayaran" style="-fx-font-size: 12px; -fx-font-weight: bold;"/>
-                <TextField fx:id="txtBayar" promptText="Contoh: 50000" prefHeight="42"
-                           style="-fx-background-color: #F8FAFC; -fx-background-radius: 8; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-padding: 10;"/>
+                <Label text="Uang Pembayaran" styleClass="label-isian"/>
+                <TextField fx:id="txtBayar" promptText="Contoh: 50000" prefHeight="42" minHeight="-Infinity"
+                           styleClass="kolom-isian"/>
                 <HBox alignment="CENTER_LEFT">
-                    <Label text="Kembalian" style="-fx-text-fill: #64748B;"/>
+                    <Label text="Kembalian" styleClass="teks-redup"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Label fx:id="lblKembalian" text="Rp0"
-                           style="-fx-font-weight: bold; -fx-text-fill: #16A34A;"/>
+                    <Label fx:id="lblKembalian" text="Rp0" styleClass="nilai-kembalian"/>
                 </HBox>
                 <Button text="Proses Pembayaran" onAction="#prosesPembayaran"
-                        maxWidth="Infinity" prefHeight="45"
-                        style="-fx-background-color: #2563EB; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 8;"/>
+                        maxWidth="Infinity" prefHeight="46" minHeight="-Infinity"
+                        styleClass="tombol, tombol-utama"/>
                 <Button text="Batalkan Transaksi" onAction="#batalkanTransaksi"
-                        maxWidth="Infinity" prefHeight="38"
-                        style="-fx-background-color: #FEF2F2; -fx-text-fill: #DC2626; -fx-background-radius: 8;"/>
+                        maxWidth="Infinity" prefHeight="36" minHeight="-Infinity"
+                        styleClass="tombol, tombol-bahaya">
+                    <VBox.margin>
+                        <Insets top="6"/>
+                    </VBox.margin>
+                </Button>
             </VBox>
         </HBox>
     </center>

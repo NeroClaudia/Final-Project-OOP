@@ -4,6 +4,7 @@ import com.example.tugasakhirpbo.database.KasirDatabase;
 import com.example.tugasakhirpbo.model.DetailTransaksi;
 import com.example.tugasakhirpbo.model.Transaksi;
 import com.example.tugasakhirpbo.util.FormatRupiah;
+import com.example.tugasakhirpbo.util.GayaDialog;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
@@ -80,7 +81,7 @@ public class RiwayatController {
 
     private void tampilkanDetail(Transaksi transaksi) {
         if (transaksi == null) {
-            lblJudulDetail.setText("Pilih transaksi untuk melihat detail");
+            lblJudulDetail.setText("Detail Transaksi");
             tableDetail.getItems().clear();
             return;
         }
@@ -95,6 +96,7 @@ public class RiwayatController {
 
     private void tampilkanError(String judul, SQLException exception) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
+        GayaDialog.terapkan(alert);
         alert.setTitle(judul);
         alert.setHeaderText(null);
         alert.setContentText(exception.getMessage() == null
