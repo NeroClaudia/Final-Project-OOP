@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.example.tugasakhirpbo.controller.RiwayatController"
+            prefWidth="1100"
+            prefHeight="600"
+            style="-fx-background-color: #F4F6FA;">
+    <top>
+        <HBox alignment="CENTER_LEFT" style="-fx-background-color: white; -fx-padding: 18 25;">
+            <VBox spacing="4">
+                <Label text="RIWAYAT TRANSAKSI"
+                       style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #2563EB;"/>
+                <Label text="Pilih transaksi untuk melihat barang yang dibeli."
+                       style="-fx-font-size: 12px; -fx-text-fill: #64748B;"/>
+            </VBox>
+        </HBox>
+    </top>
+    <center>
+        <HBox spacing="20">
+            <padding>
+                <Insets top="20" right="20" bottom="20" left="20"/>
+            </padding>
+            <VBox spacing="14" HBox.hgrow="ALWAYS"
+                  style="-fx-background-color: white; -fx-background-radius: 12; -fx-padding: 20;">
+                <Label text="Daftar Transaksi"
+                       style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #1E293B;"/>
+                <TableView fx:id="tableTransaksi" VBox.vgrow="ALWAYS"
+                           style="-fx-border-color: #E2E8F0; -fx-border-radius: 8;">
+                    <placeholder>
+                        <Label text="Belum ada transaksi." style="-fx-text-fill: #64748B;"/>
+                    </placeholder>
+                    <columns>
+                        <TableColumn fx:id="kolomNomor" text="No." prefWidth="50"/>
+                        <TableColumn fx:id="kolomWaktu" text="Waktu" prefWidth="135"/>
+                        <TableColumn fx:id="kolomTotal" text="Total" prefWidth="118"/>
+                        <TableColumn fx:id="kolomBayar" text="Bayar" prefWidth="118"/>
+                        <TableColumn fx:id="kolomKembalian" text="Kembalian" prefWidth="118"/>
+                    </columns>
+                </TableView>
+            </VBox>
+            <VBox spacing="14" prefWidth="430" minWidth="400"
+                  style="-fx-background-color: white; -fx-background-radius: 12; -fx-padding: 20;">
+                <Label fx:id="lblJudulDetail" text="Pilih transaksi untuk melihat detail"
+                       wrapText="true"
+                       style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #1E293B;"/>
+                <TableView fx:id="tableDetail" VBox.vgrow="ALWAYS"
+                           style="-fx-border-color: #E2E8F0; -fx-border-radius: 8;">
+                    <placeholder>
+                        <Label text="Belum ada transaksi yang dipilih." style="-fx-text-fill: #64748B;"/>
+                    </placeholder>
+                    <columns>
+                        <TableColumn fx:id="kolomDetailProduk" text="Produk" prefWidth="110"/>
+                        <TableColumn fx:id="kolomDetailHarga" text="Harga" prefWidth="100"/>
+                        <TableColumn fx:id="kolomDetailJumlah" text="Qty" prefWidth="40"/>
+                        <TableColumn fx:id="kolomDetailSubtotal" text="Subtotal" prefWidth="108"/>
+                    </columns>
+                </TableView>
+            </VBox>
+        </HBox>
+    </center>
+</BorderPane>

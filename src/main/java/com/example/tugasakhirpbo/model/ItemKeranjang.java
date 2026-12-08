@@ -25,4 +25,14 @@ public class ItemKeranjang {
     public void tambahJumlah() {
         jumlah++;
     }
+
+    public void kurangiJumlah() {
+        if (jumlah > 0) {
+            jumlah--;
+        }
+    }
+
+    public boolean isKosong() {
+        return jumlah == 0;
+    }
 }

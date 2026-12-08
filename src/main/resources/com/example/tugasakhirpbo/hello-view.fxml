@@ -28,6 +28,9 @@
                        style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #2563EB;"/>
                 <Label text="Point of Sale" style="-fx-font-size: 12px; -fx-text-fill: #64748B;"/>
             </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Riwayat Transaksi" onAction="#bukaRiwayat" prefHeight="38"
+                    style="-fx-background-color: #EFF6FF; -fx-text-fill: #2563EB; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 0 18;"/>
         </HBox>
     </top>
     <center>
@@ -70,6 +73,9 @@
                         <TableColumn fx:id="kolomSubtotal" text="Subtotal" prefWidth="145"/>
                     </columns>
                 </TableView>
+                <Button text="Kurangi" onAction="#kurangiItem"
+                        maxWidth="Infinity" prefHeight="34"
+                        style="-fx-background-color: #FFF7ED; -fx-text-fill: #EA580C; -fx-font-weight: bold; -fx-background-radius: 8;"/>
                 <Separator/>
                 <HBox alignment="CENTER_LEFT">
                     <Label text="Subtotal" style="-fx-text-fill: #64748B;"/>

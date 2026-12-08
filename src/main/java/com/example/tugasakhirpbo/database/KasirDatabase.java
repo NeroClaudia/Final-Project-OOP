@@ -1,7 +1,9 @@
 package com.example.tugasakhirpbo.database;
 
+import com.example.tugasakhirpbo.model.DetailTransaksi;
 import com.example.tugasakhirpbo.model.ItemKeranjang;
 import com.example.tugasakhirpbo.model.Produk;
+import com.example.tugasakhirpbo.model.Transaksi;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -112,6 +114,51 @@ public class KasirDatabase {
                 throw exception;
             }
         }
+    }
+
+    public List<Transaksi> ambilRiwayatTransaksi() throws SQLException {
+        List<Transaksi> riwayat = new ArrayList<>();
+        String sql = "SELECT id, waktu, total, pembayaran FROM transaksi ORDER BY id DESC";
+
+        try (Connection connection = KoneksiDatabase.bukaKoneksi();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet result = statement.executeQuery()) {
+            while (result.next()) {
+                riwayat.add(new Transaksi(
+                        result.getLong("id"),
+                        result.getTimestamp("waktu").toLocalDateTime(),
+                        result.getBigDecimal("total"),
+                        result.getBigDecimal("pembayaran")
+                ));
+            }
+        }
+        return riwayat;
+    }
+
+    public List<DetailTransaksi> ambilDetailTransaksi(long idTransaksi) throws SQLException {
+        List<DetailTransaksi> detail = new ArrayList<>();
+        String sql = """
+                SELECT nama_produk, harga, jumlah, subtotal
+                FROM detail_transaksi
+                WHERE transaksi_id = ?
+                ORDER BY id
+                """;
+
+        try (Connection connection = KoneksiDatabase.bukaKoneksi();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, idTransaksi);
+            try (ResultSet result = statement.executeQuery()) {
+                while (result.next()) {
+                    detail.add(new DetailTransaksi(
+                            result.getString("nama_produk"),
+                            result.getBigDecimal("harga"),
+                            result.getInt("jumlah"),
+                            result.getBigDecimal("subtotal")
+                    ));
+                }
+            }
+        }
+        return detail;
     }
 
     private void isiProdukContoh() throws SQLException {

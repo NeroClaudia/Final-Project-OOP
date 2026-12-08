@@ -3,12 +3,15 @@ package com.example.tugasakhirpbo.controller;
 import com.example.tugasakhirpbo.database.KasirDatabase;
 import com.example.tugasakhirpbo.model.ItemKeranjang;
 import com.example.tugasakhirpbo.model.Produk;
+import com.example.tugasakhirpbo.util.FormatRupiah;
 
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -17,10 +20,11 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.SQLException;
-import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -50,8 +54,9 @@ public class MainController {
     private final KasirDatabase database = new KasirDatabase();
     private final List<Produk> daftarProduk = new ArrayList<>();
     private final List<ItemKeranjang> keranjang = new ArrayList<>();
-    private final NumberFormat formatRupiah = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("id-ID"));
     private BigDecimal total = BigDecimal.ZERO;
+    private Stage jendelaRiwayat;
+    private RiwayatController riwayatController;
 
     @FXML
     private void initialize() {
@@ -102,6 +107,9 @@ public class MainController {
             tampilkanPesan(Alert.AlertType.INFORMATION, "Pembayaran berhasil",
                     "Transaksi #" + idTransaksi + " tersimpan.\nKembalian: " + formatUang(kembalian));
             kosongkanKeranjang();
+            if (jendelaRiwayat != null && jendelaRiwayat.isShowing()) {
+                riwayatController.muatRiwayat();
+            }
         } catch (SQLException exception) {
             tampilkanPesan(Alert.AlertType.ERROR, "Transaksi gagal disimpan",
                     exception.getMessage() == null ? "Terjadi kesalahan saat menyimpan transaksi." : exception.getMessage());
@@ -111,6 +119,53 @@ public class MainController {
     @FXML
     private void batalkanTransaksi() {
         kosongkanKeranjang();
+    }
+
+    @FXML
+    private void kurangiItem() {
+        ItemKeranjang item = tableKeranjang.getSelectionModel().getSelectedItem();
+        if (item == null) {
+            tampilkanPesan(Alert.AlertType.WARNING, "Belum ada produk dipilih",
+                    "Klik salah satu produk di keranjang, lalu tekan Kurangi.");
+            return;
+        }
+
+        item.kurangiJumlah();
+        if (item.isKosong()) {
+            keranjang.remove(item);
+        }
+        perbaruiKeranjang();
+
+        if (keranjang.contains(item)) {
+            tableKeranjang.getSelectionModel().select(item);
+        }
+    }
+
+    @FXML
+    private void bukaRiwayat() {
+        if (jendelaRiwayat != null && jendelaRiwayat.isShowing()) {
+            riwayatController.muatRiwayat();
+            jendelaRiwayat.toFront();
+            return;
+        }
+
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/com/example/tugasakhirpbo/riwayat-view.fxml"));
+            Scene scene = new Scene(loader.load());
+            riwayatController = loader.getController();
+
+            jendelaRiwayat = new Stage();
+            jendelaRiwayat.setTitle("Riwayat Transaksi");
+            jendelaRiwayat.initOwner(tableKeranjang.getScene().getWindow());
+            jendelaRiwayat.setScene(scene);
+            jendelaRiwayat.setMinWidth(1050);
+            jendelaRiwayat.setMinHeight(550);
+            jendelaRiwayat.show();
+        } catch (IOException exception) {
+            tampilkanPesan(Alert.AlertType.ERROR, "Riwayat gagal dibuka",
+                    exception.getMessage() == null ? "Halaman riwayat tidak dapat dimuat." : exception.getMessage());
+        }
     }
 
     private void tampilkanProduk(String kataKunci) {
@@ -188,7 +243,7 @@ public class MainController {
     }
 
     private String formatUang(BigDecimal nominal) {
-        return formatRupiah.format(nominal);
+        return FormatRupiah.format(nominal);
     }
 
     private void tampilkanPesan(Alert.AlertType tipe, String judul, String pesan) {

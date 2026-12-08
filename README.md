@@ -16,7 +16,10 @@ Aplikasi membuat tabel `produk`, `transaksi`, dan `detail_transaksi` secara otom
 
 - `MainApp` menjalankan aplikasi JavaFX.
 - `MainController` mengatur tampilan, keranjang, dan pembayaran.
+- `RiwayatController` mengatur jendela riwayat transaksi.
 - `Produk` dan `ItemKeranjang` menyimpan data produk serta item belanja.
+- `Transaksi` dan `DetailTransaksi` menyimpan data riwayat penjualan yang dibaca dari database.
+- `FormatRupiah` mengubah nominal menjadi format rupiah.
 - `KasirDatabase` mengelola tabel dan transaksi, sedangkan `KoneksiDatabase` membuka koneksi PostgreSQL.
 
 ## Konfigurasi dan menjalankan aplikasi
@@ -30,3 +33,7 @@ Jalankan aplikasi dari folder root proyek:
 ```
 
 Pilih produk untuk memasukkannya ke keranjang, masukkan nominal pembayaran sebagai angka (misalnya `50000`), lalu tekan **Proses Pembayaran**. Penjualan dan detail barang disimpan dalam satu transaksi database.
+
+Untuk mengurangi jumlah barang, klik baris produk di tabel keranjang lalu tekan **Kurangi**. Jumlahnya berkurang satu; jika tinggal satu, produk dihapus dari keranjang.
+
+Tekan **Riwayat Transaksi** di bagian atas untuk membuka jendela riwayat. Jendela ini menampilkan semua transaksi (terbaru di atas), dan memilih satu transaksi menampilkan daftar barang yang dibeli. Riwayat ikut diperbarui setiap kali pembayaran berhasil.
