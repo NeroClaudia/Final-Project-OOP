@@ -247,6 +247,8 @@
 .kartu-kategori {
     -fx-font-size: 12px;
     -fx-text-fill: -warna-teks-redup;
+    -fx-wrap-text: true;
+    -fx-text-alignment: center;
 }
 
 .kartu-harga {

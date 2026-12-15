@@ -58,7 +58,8 @@ public class KasirDatabase {
              PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet result = statement.executeQuery()) {
             while (result.next()) {
-                produk.add(new Produk(
+                // Factory memilih subclass (Makanan/Minuman/ProdukLainnya) berdasarkan kategori.
+                produk.add(Produk.buat(
                         result.getInt("id"),
                         result.getString("nama"),
                         result.getString("kategori"),

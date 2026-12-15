@@ -68,7 +68,9 @@ final class KatalogProdukView {
 
         Label nama = new Label(produk.getNama());
         nama.getStyleClass().add("kartu-nama");
-        Label kategori = new Label(produk.getKategori());
+        // getKategori() dan getKeterangan() bersifat polimorfik: hasilnya bergantung pada
+        // subclass Produk yang sebenarnya (Makanan, Minuman, atau ProdukLainnya).
+        Label kategori = new Label(produk.getKategori() + " • " + produk.getKeterangan());
         kategori.getStyleClass().add("kartu-kategori");
         Label harga = new Label(FormatRupiah.format(produk.getHarga()));
         harga.getStyleClass().add("kartu-harga");
