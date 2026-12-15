@@ -35,6 +35,8 @@ public class RiwayatController {
     @FXML
     private Label lblJudulDetail;
     @FXML
+    private Label lblInfoDetail;
+    @FXML
     private TableView<DetailTransaksi> tableDetail;
     @FXML
     private TableColumn<DetailTransaksi, String> kolomDetailProduk;
@@ -86,15 +88,18 @@ public class RiwayatController {
     private void tampilkanDetail(Transaksi transaksi) {
         if (transaksi == null) {
             lblJudulDetail.setText("Detail Transaksi");
+            lblInfoDetail.setText("Pilih transaksi di sebelah kiri.");
             tableDetail.getItems().clear();
             return;
         }
 
         try {
-            String admin = transaksi.getBiayaAdmin().signum() > 0
-                    ? " (biaya admin " + FormatRupiah.format(transaksi.getBiayaAdmin()) + ")" : "";
-            lblJudulDetail.setText("Detail Transaksi #" + transaksi.getId()
-                    + " • " + transaksi.getMetodePembayaran() + admin);
+            lblJudulDetail.setText("Detail Transaksi #" + transaksi.getId());
+            String info = "Metode: " + transaksi.getMetodePembayaran();
+            if (transaksi.getBiayaAdmin().signum() > 0) {
+                info += " • Biaya admin: " + FormatRupiah.format(transaksi.getBiayaAdmin());
+            }
+            lblInfoDetail.setText(info);
             tableDetail.getItems().setAll(database.ambilDetailTransaksi(transaksi.getId()));
         } catch (SQLException exception) {
             tampilkanError("Detail transaksi gagal dimuat", exception);

@@ -7,6 +7,7 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
+/** Titik masuk aplikasi JavaFX: memuat tampilan kasir utama dari hello-view.fxml. */
 public class MainApp extends Application {
     @Override
     public void start(Stage stage) throws IOException {

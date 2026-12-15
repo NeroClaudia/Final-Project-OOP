@@ -16,6 +16,6 @@ public class Minuman extends Produk {
 
     @Override
     public String getKeterangan() {
-        return "Tersedia dingin atau hangat";
+        return "Dingin atau hangat";
     }
 }

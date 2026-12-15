@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 
+/** Menampilkan produk sebagai kartu dalam grid dan memfilternya sesuai kolom pencarian. */
 final class KatalogProdukView {
     private final TextField txtCari;
     private final GridPane gridProduk;

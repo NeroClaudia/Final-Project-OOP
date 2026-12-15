@@ -7,6 +7,10 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Logika keranjang belanja: menambah dan mengurangi item serta menghitung subtotal.
+ * Kelas ini tidak bergantung pada JavaFX sehingga mudah diuji.
+ */
 public class KeranjangBelanja {
     private final List<ItemKeranjang> item = new ArrayList<>();
 

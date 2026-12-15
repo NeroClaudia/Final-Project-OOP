@@ -34,17 +34,20 @@
                         <Label text="Belum ada transaksi.&#10;Transaksi yang sudah dibayar akan muncul di sini."/>
                     </placeholder>
                     <columns>
-                        <TableColumn fx:id="kolomNomor" text="No." prefWidth="45"/>
-                        <TableColumn fx:id="kolomWaktu" text="Waktu" prefWidth="125"/>
-                        <TableColumn fx:id="kolomMetode" text="Metode" prefWidth="90"/>
-                        <TableColumn fx:id="kolomTotal" text="Total" prefWidth="105"/>
-                        <TableColumn fx:id="kolomBayar" text="Bayar" prefWidth="105"/>
-                        <TableColumn fx:id="kolomKembalian" text="Kembalian" prefWidth="100"/>
+                        <TableColumn fx:id="kolomNomor" text="No." prefWidth="42"/>
+                        <TableColumn fx:id="kolomWaktu" text="Waktu" prefWidth="122"/>
+                        <TableColumn fx:id="kolomMetode" text="Metode" prefWidth="86"/>
+                        <TableColumn fx:id="kolomTotal" text="Total" prefWidth="96"/>
+                        <TableColumn fx:id="kolomBayar" text="Bayar" prefWidth="96"/>
+                        <TableColumn fx:id="kolomKembalian" text="Kembalian" prefWidth="96"/>
                     </columns>
                 </TableView>
             </VBox>
-            <VBox spacing="14" prefWidth="430" minWidth="400" styleClass="panel">
-                <Label fx:id="lblJudulDetail" text="Detail Transaksi" wrapText="true" styleClass="judul-detail"/>
+            <VBox spacing="12" prefWidth="430" minWidth="400" styleClass="panel">
+                <VBox spacing="4">
+                    <Label fx:id="lblJudulDetail" text="Detail Transaksi" styleClass="judul-detail"/>
+                    <Label fx:id="lblInfoDetail" text="Pilih transaksi di sebelah kiri." styleClass="subjudul"/>
+                </VBox>
                 <TableView fx:id="tableDetail" VBox.vgrow="ALWAYS" styleClass="tabel">
                     <placeholder>
                         <Label text="Pilih transaksi di daftar sebelah kiri untuk melihat barangnya."/>

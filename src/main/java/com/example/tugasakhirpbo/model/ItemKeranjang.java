@@ -2,6 +2,7 @@ package com.example.tugasakhirpbo.model;
 
 import java.math.BigDecimal;
 
+/** Satu baris di keranjang: produk yang dibeli beserta jumlahnya. */
 public class ItemKeranjang {
     private final Produk produk;
     private int jumlah = 1;
