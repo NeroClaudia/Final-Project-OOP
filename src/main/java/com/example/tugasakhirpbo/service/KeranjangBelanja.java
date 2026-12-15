@@ -1,22 +1,39 @@
 package com.example.tugasakhirpbo.service;
 
+import com.example.tugasakhirpbo.model.DapatDijual;
 import com.example.tugasakhirpbo.model.ItemKeranjang;
-import com.example.tugasakhirpbo.model.Produk;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Logika keranjang belanja: hanya menerima objek bertipe {@link DapatDijual},
+ * mengelola jumlah item, serta menghitung total secara polimorfik.
+ *
+ * <p>Perhitungan subtotal otomatis mengikuti aturan masing-masing item (misalnya makanan
+ * menambah biaya kemasan saat {@code takeAway} aktif, sedangkan minuman tetap mengikuti
+ * ukuran gelasnya).</p>
+ */
 public class KeranjangBelanja {
     private final List<ItemKeranjang> item = new ArrayList<>();
+    private boolean takeAway;
 
     public List<ItemKeranjang> getItem() {
         return List.copyOf(item);
     }
 
-    public ItemKeranjang tambah(Produk produk) {
+    public boolean isTakeAway() {
+        return takeAway;
+    }
+
+    public void setTakeAway(boolean takeAway) {
+        this.takeAway = takeAway;
+    }
+
+    public ItemKeranjang tambah(DapatDijual produk) {
         ItemKeranjang itemAda = item.stream()
-                .filter(baris -> baris.getProduk().getId() == produk.getId())
+                .filter(baris -> baris.getProduk().getKunciItem().equals(produk.getKunciItem()))
                 .findFirst()
                 .orElse(null);
         if (itemAda == null) {
@@ -40,9 +57,10 @@ public class KeranjangBelanja {
         return true;
     }
 
+    /** Menghitung subtotal semua item keranjang berdasarkan harga jual polimorfik tiap item. */
     public BigDecimal getTotal() {
         return item.stream()
-                .map(ItemKeranjang::getSubtotal)
+                .map(baris -> baris.getSubtotal(takeAway))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 

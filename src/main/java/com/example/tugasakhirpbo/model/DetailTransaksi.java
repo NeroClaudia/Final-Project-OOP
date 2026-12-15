@@ -2,6 +2,7 @@ package com.example.tugasakhirpbo.model;
 
 import java.math.BigDecimal;
 
+/** Satu barang di dalam transaksi yang sudah tersimpan, dipakai pada halaman riwayat. */
 public class DetailTransaksi {
     private final String namaProduk;
     private final BigDecimal harga;

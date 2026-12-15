@@ -222,6 +222,43 @@
     -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.25), 6, 0.4, 0, 0);
 }
 
+.kolom-isian:disabled {
+    -fx-opacity: 1;
+    -fx-background-color: #F1F5F9;
+    -fx-border-color: -warna-garis;
+}
+
+/* ---------- Pilihan metode pembayaran ---------- */
+
+.pilihan-metode {
+    -fx-background-color: -warna-garis-input, -warna-permukaan;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+    -fx-cursor: hand;
+}
+
+.pilihan-metode:hover {
+    -fx-background-color: -warna-teks-samar, -warna-permukaan;
+}
+
+.pilihan-metode:focused,
+.pilihan-metode:showing {
+    -fx-background-color: -warna-utama, -warna-permukaan;
+    -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.25), 6, 0.4, 0, 0);
+}
+
+.pilihan-metode > .list-cell {
+    -fx-text-fill: -warna-teks;
+    -fx-font-weight: bold;
+    -fx-padding: 0 10;
+}
+
+.pilihan-metode .list-view .list-cell:filled:selected,
+.pilihan-metode .list-view .list-cell:filled:hover {
+    -fx-background-color: -warna-utama-tipis-hover;
+    -fx-text-fill: -warna-teks;
+}
+
 /* ---------- Kartu produk ---------- */
 
 .kartu-produk {
@@ -247,12 +284,57 @@
 .kartu-kategori {
     -fx-font-size: 12px;
     -fx-text-fill: -warna-teks-redup;
+    -fx-wrap-text: true;
+    -fx-text-alignment: center;
 }
 
 .kartu-harga {
     -fx-font-size: 14px;
     -fx-font-weight: bold;
     -fx-text-fill: -warna-utama;
+}
+
+.kartu-info-dasar {
+    -fx-font-size: 11px;
+    -fx-text-fill: -warna-teks-samar;
+}
+
+.pilihan-ukuran {
+    -fx-background-color: -warna-garis, #F8FAFC;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-font-size: 12px;
+    -fx-cursor: hand;
+}
+
+.pilihan-ukuran > .list-cell {
+    -fx-text-fill: -warna-teks;
+    -fx-padding: 0 8;
+}
+
+.centang-layanan {
+    -fx-font-size: 12px;
+    -fx-text-fill: -warna-teks-redup;
+    -fx-cursor: hand;
+}
+
+.tombol-kecil {
+    -fx-background-color: #F1F5F9;
+    -fx-text-fill: -warna-teks-redup;
+    -fx-font-size: 12px;
+    -fx-padding: 0 12;
+}
+
+.tombol-kecil:hover {
+    -fx-background-color: -warna-garis;
+}
+
+.tombol-kecil:disabled {
+    -fx-opacity: 0.45;
+}
+
+.pilihan-metode:disabled {
+    -fx-opacity: 0.55;
 }
 
 .kartu-produk:hover .tombol-lembut {

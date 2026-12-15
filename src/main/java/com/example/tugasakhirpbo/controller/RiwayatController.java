@@ -16,6 +16,7 @@ import javafx.scene.control.TableView;
 import java.sql.SQLException;
 import java.time.format.DateTimeFormatter;
 
+/** Controller jendela riwayat: daftar transaksi dan detail barang dari transaksi terpilih. */
 public class RiwayatController {
     @FXML
     private TableView<Transaksi> tableTransaksi;
@@ -24,6 +25,10 @@ public class RiwayatController {
     @FXML
     private TableColumn<Transaksi, String> kolomWaktu;
     @FXML
+    private TableColumn<Transaksi, String> kolomLokasi;
+    @FXML
+    private TableColumn<Transaksi, String> kolomMetode;
+    @FXML
     private TableColumn<Transaksi, String> kolomTotal;
     @FXML
     private TableColumn<Transaksi, String> kolomBayar;
@@ -31,6 +36,8 @@ public class RiwayatController {
     private TableColumn<Transaksi, String> kolomKembalian;
     @FXML
     private Label lblJudulDetail;
+    @FXML
+    private Label lblInfoDetail;
     @FXML
     private TableView<DetailTransaksi> tableDetail;
     @FXML
@@ -50,6 +57,8 @@ public class RiwayatController {
         kolomNomor.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue().getId()));
         kolomWaktu.setCellValueFactory(data ->
                 new ReadOnlyStringWrapper(data.getValue().getWaktu().format(formatWaktu)));
+        kolomLokasi.setCellValueFactory(data -> new ReadOnlyStringWrapper(data.getValue().getLokasi()));
+        kolomMetode.setCellValueFactory(data -> new ReadOnlyStringWrapper(data.getValue().getMetodePembayaran()));
         kolomTotal.setCellValueFactory(data ->
                 new ReadOnlyStringWrapper(FormatRupiah.format(data.getValue().getTotal())));
         kolomBayar.setCellValueFactory(data ->
@@ -82,12 +91,18 @@ public class RiwayatController {
     private void tampilkanDetail(Transaksi transaksi) {
         if (transaksi == null) {
             lblJudulDetail.setText("Detail Transaksi");
+            lblInfoDetail.setText("Pilih transaksi di sebelah kiri.");
             tableDetail.getItems().clear();
             return;
         }
 
         try {
             lblJudulDetail.setText("Detail Transaksi #" + transaksi.getId());
+            String info = transaksi.getLokasi() + " • " + transaksi.getMetodePembayaran();
+            if (transaksi.getBiayaAdmin().signum() > 0) {
+                info += " • Admin " + FormatRupiah.format(transaksi.getBiayaAdmin());
+            }
+            lblInfoDetail.setText(info);
             tableDetail.getItems().setAll(database.ambilDetailTransaksi(transaksi.getId()));
         } catch (SQLException exception) {
             tampilkanError("Detail transaksi gagal dimuat", exception);

@@ -9,6 +9,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
+/**
+ * Membuka koneksi PostgreSQL menggunakan kredensial dari file {@code database.properties}
+ * (atau lokasi lain melalui properti Java {@code -Dkasir.config=...}).
+ */
 public final class KoneksiDatabase {
     private static final String PATH_KONFIGURASI = "kasir.config";
     private static final String FILE_KONFIGURASI_DEFAULT = "database.properties";

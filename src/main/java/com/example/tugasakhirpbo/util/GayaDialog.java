@@ -4,6 +4,7 @@ import javafx.scene.control.Dialog;
 
 import java.net.URL;
 
+/** Menerapkan stylesheet aplikasi ke dialog (Alert) agar tampilannya seragam. */
 public final class GayaDialog {
     private static final URL STYLESHEET = GayaDialog.class.getResource("/com/example/tugasakhirpbo/app.css");
 

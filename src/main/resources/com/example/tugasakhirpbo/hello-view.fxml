@@ -2,6 +2,8 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Separator?>
@@ -18,8 +20,8 @@
 <BorderPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             fx:controller="com.example.tugasakhirpbo.controller.MainController"
-            prefWidth="1100"
-            prefHeight="720"
+            prefWidth="1140"
+            prefHeight="780"
             stylesheets="@app.css">
     <top>
         <HBox alignment="CENTER_LEFT" styleClass="bilah-atas">
@@ -40,7 +42,7 @@
             <VBox spacing="15" HBox.hgrow="ALWAYS">
                 <VBox spacing="5">
                     <Label text="Daftar Produk" styleClass="judul-bagian"/>
-                    <Label text="Klik kartu produk untuk memasukkannya ke keranjang." styleClass="subjudul"/>
+                    <Label text="Tekan + Tambah pada kartu produk untuk memasukkannya ke keranjang." styleClass="subjudul"/>
                 </VBox>
                 <TextField fx:id="txtCari" promptText="Cari nama produk..." prefHeight="42"
                            styleClass="kolom-isian"/>
@@ -60,21 +62,33 @@
                     </content>
                 </ScrollPane>
             </VBox>
-            <VBox spacing="14" prefWidth="370" minWidth="330" styleClass="panel">
+            <VBox spacing="9" prefWidth="410" minWidth="360" styleClass="panel">
                 <Label text="Keranjang" styleClass="judul-bagian"/>
-                <TableView fx:id="tableKeranjang" VBox.vgrow="ALWAYS" prefHeight="280" minHeight="120" styleClass="tabel">
+                <TableView fx:id="tableKeranjang" VBox.vgrow="ALWAYS" prefHeight="210" minHeight="110" styleClass="tabel">
                     <placeholder>
                         <Label text="Keranjang masih kosong.&#10;Klik produk di sebelah kiri untuk menambahkannya."/>
                     </placeholder>
                     <columns>
-                        <TableColumn fx:id="kolomProduk" text="Produk" prefWidth="135"/>
-                        <TableColumn fx:id="kolomJumlah" text="Qty" prefWidth="56"/>
-                        <TableColumn fx:id="kolomSubtotal" text="Subtotal" prefWidth="132"/>
+                        <TableColumn fx:id="kolomProduk" text="Produk" prefWidth="155"/>
+                        <TableColumn fx:id="kolomJumlah" text="Qty" prefWidth="52"/>
+                        <TableColumn fx:id="kolomSubtotal" text="Subtotal" prefWidth="136"/>
                     </columns>
                 </TableView>
                 <Button text="Kurangi" onAction="#kurangiItem"
-                        maxWidth="Infinity" prefHeight="36" minHeight="-Infinity"
+                        maxWidth="Infinity" prefHeight="34" minHeight="-Infinity"
                         styleClass="tombol, tombol-kurangi"/>
+                <Separator/>
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label text="Meja Pesanan" styleClass="label-isian"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <CheckBox fx:id="chkTakeAway" text="Take Away (+Kemasan)" styleClass="centang-layanan"/>
+                </HBox>
+                <HBox spacing="8">
+                    <ComboBox fx:id="cmbMeja" HBox.hgrow="ALWAYS" maxWidth="Infinity" prefHeight="36"
+                              minHeight="-Infinity" styleClass="pilihan-metode"/>
+                    <Button fx:id="btnKosongkanMeja" text="Kosongkan" onAction="#kosongkanMeja"
+                            prefHeight="36" minHeight="-Infinity" styleClass="tombol, tombol-kecil"/>
+                </HBox>
                 <Separator/>
                 <HBox alignment="CENTER_LEFT">
                     <Label text="Subtotal" styleClass="teks-redup"/>
@@ -82,13 +96,27 @@
                     <Label fx:id="lblSubtotal" text="Rp0" styleClass="nilai"/>
                 </HBox>
                 <HBox alignment="CENTER_LEFT">
+                    <Label text="Biaya Admin" styleClass="teks-redup"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="lblBiayaAdmin" text="Rp0" styleClass="nilai"/>
+                </HBox>
+                <HBox alignment="CENTER_LEFT">
                     <Label text="Total" styleClass="label-total"/>
                     <Region HBox.hgrow="ALWAYS"/>
                     <Label fx:id="lblTotal" text="Rp0" styleClass="nilai-total"/>
                 </HBox>
-                <Label text="Uang Pembayaran" styleClass="label-isian"/>
-                <TextField fx:id="txtBayar" promptText="Contoh: 50000" prefHeight="42" minHeight="-Infinity"
-                           styleClass="kolom-isian"/>
+                <HBox spacing="10">
+                    <VBox spacing="6" HBox.hgrow="ALWAYS" prefWidth="150">
+                        <Label text="Metode Pembayaran" styleClass="label-isian"/>
+                        <ComboBox fx:id="cmbMetode" maxWidth="Infinity" prefHeight="42" minHeight="-Infinity"
+                                  styleClass="pilihan-metode"/>
+                    </VBox>
+                    <VBox spacing="6" HBox.hgrow="ALWAYS" prefWidth="180">
+                        <Label text="Uang Pembayaran" styleClass="label-isian"/>
+                        <TextField fx:id="txtBayar" promptText="Contoh: 50000" prefHeight="42"
+                                   minHeight="-Infinity" styleClass="kolom-isian"/>
+                    </VBox>
+                </HBox>
                 <HBox alignment="CENTER_LEFT">
                     <Label text="Kembalian" styleClass="teks-redup"/>
                     <Region HBox.hgrow="ALWAYS"/>

@@ -7,5 +7,7 @@ module org.example.tugasakhirpbo {
     opens com.example.tugasakhirpbo to javafx.fxml;
     exports com.example.tugasakhirpbo;
     exports com.example.tugasakhirpbo.controller;
+    exports com.example.tugasakhirpbo.model;
+    exports com.example.tugasakhirpbo.pembayaran;
     opens com.example.tugasakhirpbo.controller to javafx.fxml;
 }

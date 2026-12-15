@@ -14,7 +14,12 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Mengelola tabel PostgreSQL serta operasi baca/tulis produk dan transaksi.
+ * Semua query memakai {@link PreparedStatement} agar aman dari SQL injection.
+ */
 public class KasirDatabase {
+    /** Membuat tabel bila belum ada, menambahkan kolom baru jika perlu, lalu mengisi produk contoh. */
     public void siapkanDatabase() throws SQLException {
         try (Connection connection = KoneksiDatabase.bukaKoneksi();
              Statement statement = connection.createStatement()) {
@@ -34,6 +39,13 @@ public class KasirDatabase {
                         pembayaran NUMERIC(12, 2) NOT NULL
                     )
                     """);
+            // Kolom tambahan kompatibel dengan database lama.
+            statement.execute("""
+                    ALTER TABLE transaksi
+                        ADD COLUMN IF NOT EXISTS lokasi VARCHAR(40) NOT NULL DEFAULT 'Take Away',
+                        ADD COLUMN IF NOT EXISTS metode_pembayaran VARCHAR(30) NOT NULL DEFAULT 'Tunai',
+                        ADD COLUMN IF NOT EXISTS biaya_admin NUMERIC(12, 2) NOT NULL DEFAULT 0
+                    """);
             statement.execute("""
                     CREATE TABLE IF NOT EXISTS detail_transaksi (
                         id BIGSERIAL PRIMARY KEY,
@@ -50,6 +62,10 @@ public class KasirDatabase {
         isiProdukContoh();
     }
 
+    /**
+     * Mengambil semua produk menu yang boleh dijual ({@code Makanan} dan {@code Minuman}).
+     * Data dengan kategori lain yang bukan produk jual otomatis dilewati oleh factory {@link Produk#buat}.
+     */
     public List<Produk> ambilProduk() throws SQLException {
         List<Produk> produk = new ArrayList<>();
         String sql = "SELECT id, nama, kategori, harga FROM produk ORDER BY nama";
@@ -58,21 +74,40 @@ public class KasirDatabase {
              PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet result = statement.executeQuery()) {
             while (result.next()) {
-                produk.add(new Produk(
-                        result.getInt("id"),
-                        result.getString("nama"),
-                        result.getString("kategori"),
-                        result.getBigDecimal("harga")
-                ));
+                try {
+                    produk.add(Produk.buat(
+                            result.getInt("id"),
+                            result.getString("nama"),
+                            result.getString("kategori"),
+                            result.getBigDecimal("harga")
+                    ));
+                } catch (IllegalArgumentException ignored) {
+                    // Lewati baris yang bukan kategori produk yang dapat dijual (misalnya Meja/aset).
+                }
             }
         }
         return produk;
     }
 
-    public long simpanTransaksi(List<ItemKeranjang> item, BigDecimal total, BigDecimal pembayaran)
+    /**
+     * Menyimpan transaksi beserta detail barangnya dalam satu transaksi database.
+     *
+     * @param item             daftar barang di keranjang
+     * @param lokasi           nama meja (misalnya "Meja 1") atau "Take Away"
+     * @param takeAway         apakah pesanan dibungkus (memengaruhi harga jual makanan)
+     * @param metodePembayaran nama metode pembayaran yang dipakai
+     * @param biayaAdmin       biaya admin dari metode pembayaran
+     * @param total            total tagihan (subtotal barang + biaya admin)
+     * @param pembayaran       uang yang diterima dari pelanggan
+     * @return id transaksi yang baru dibuat
+     */
+    public long simpanTransaksi(List<ItemKeranjang> item, String lokasi, boolean takeAway,
+                                String metodePembayaran, BigDecimal biayaAdmin,
+                                BigDecimal total, BigDecimal pembayaran)
             throws SQLException {
         String transaksiSql = """
-                INSERT INTO transaksi (total, pembayaran) VALUES (?, ?)
+                INSERT INTO transaksi (lokasi, metode_pembayaran, biaya_admin, total, pembayaran)
+                VALUES (?, ?, ?, ?, ?)
                 """;
         String detailSql = """
                 INSERT INTO detail_transaksi
@@ -85,8 +120,11 @@ public class KasirDatabase {
             try (PreparedStatement transaksi = connection.prepareStatement(
                     transaksiSql, Statement.RETURN_GENERATED_KEYS);
                  PreparedStatement detail = connection.prepareStatement(detailSql)) {
-                transaksi.setBigDecimal(1, total);
-                transaksi.setBigDecimal(2, pembayaran);
+                transaksi.setString(1, lokasi);
+                transaksi.setString(2, metodePembayaran);
+                transaksi.setBigDecimal(3, biayaAdmin);
+                transaksi.setBigDecimal(4, total);
+                transaksi.setBigDecimal(5, pembayaran);
                 transaksi.executeUpdate();
 
                 long transaksiId;
@@ -100,10 +138,10 @@ public class KasirDatabase {
                 for (ItemKeranjang baris : item) {
                     detail.setLong(1, transaksiId);
                     detail.setInt(2, baris.getProduk().getId());
-                    detail.setString(3, baris.getProduk().getNama());
-                    detail.setBigDecimal(4, baris.getProduk().getHarga());
+                    detail.setString(3, baris.getProduk().getNamaTampil());
+                    detail.setBigDecimal(4, baris.getHargaSatuan(takeAway));
                     detail.setInt(5, baris.getJumlah());
-                    detail.setBigDecimal(6, baris.getSubtotal());
+                    detail.setBigDecimal(6, baris.getSubtotal(takeAway));
                     detail.addBatch();
                 }
                 detail.executeBatch();
@@ -118,7 +156,11 @@ public class KasirDatabase {
 
     public List<Transaksi> ambilRiwayatTransaksi() throws SQLException {
         List<Transaksi> riwayat = new ArrayList<>();
-        String sql = "SELECT id, waktu, total, pembayaran FROM transaksi ORDER BY id DESC";
+        String sql = """
+                SELECT id, waktu, lokasi, metode_pembayaran, biaya_admin, total, pembayaran
+                FROM transaksi
+                ORDER BY id DESC
+                """;
 
         try (Connection connection = KoneksiDatabase.bukaKoneksi();
              PreparedStatement statement = connection.prepareStatement(sql);
@@ -127,6 +169,9 @@ public class KasirDatabase {
                 riwayat.add(new Transaksi(
                         result.getLong("id"),
                         result.getTimestamp("waktu").toLocalDateTime(),
+                        result.getString("lokasi"),
+                        result.getString("metode_pembayaran"),
+                        result.getBigDecimal("biaya_admin"),
                         result.getBigDecimal("total"),
                         result.getBigDecimal("pembayaran")
                 ));
