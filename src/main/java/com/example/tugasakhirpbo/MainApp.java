@@ -15,7 +15,7 @@ public class MainApp extends Application {
         stage.setTitle("Kasir Sederhana");
         stage.setScene(scene);
         stage.setMinWidth(900);
-        stage.setMinHeight(600);
+        stage.setMinHeight(680);
         stage.show();
     }
 

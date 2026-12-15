@@ -222,6 +222,43 @@
     -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.25), 6, 0.4, 0, 0);
 }
 
+.kolom-isian:disabled {
+    -fx-opacity: 1;
+    -fx-background-color: #F1F5F9;
+    -fx-border-color: -warna-garis;
+}
+
+/* ---------- Pilihan metode pembayaran ---------- */
+
+.pilihan-metode {
+    -fx-background-color: -warna-garis-input, -warna-permukaan;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+    -fx-cursor: hand;
+}
+
+.pilihan-metode:hover {
+    -fx-background-color: -warna-teks-samar, -warna-permukaan;
+}
+
+.pilihan-metode:focused,
+.pilihan-metode:showing {
+    -fx-background-color: -warna-utama, -warna-permukaan;
+    -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.25), 6, 0.4, 0, 0);
+}
+
+.pilihan-metode > .list-cell {
+    -fx-text-fill: -warna-teks;
+    -fx-font-weight: bold;
+    -fx-padding: 0 10;
+}
+
+.pilihan-metode .list-view .list-cell:filled:selected,
+.pilihan-metode .list-view .list-cell:filled:hover {
+    -fx-background-color: -warna-utama-tipis-hover;
+    -fx-text-fill: -warna-teks;
+}
+
 /* ---------- Kartu produk ---------- */
 
 .kartu-produk {

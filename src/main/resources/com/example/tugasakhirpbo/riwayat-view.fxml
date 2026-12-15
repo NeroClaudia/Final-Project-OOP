@@ -34,11 +34,12 @@
                         <Label text="Belum ada transaksi.&#10;Transaksi yang sudah dibayar akan muncul di sini."/>
                     </placeholder>
                     <columns>
-                        <TableColumn fx:id="kolomNomor" text="No." prefWidth="50"/>
-                        <TableColumn fx:id="kolomWaktu" text="Waktu" prefWidth="145"/>
-                        <TableColumn fx:id="kolomTotal" text="Total" prefWidth="115"/>
-                        <TableColumn fx:id="kolomBayar" text="Bayar" prefWidth="115"/>
-                        <TableColumn fx:id="kolomKembalian" text="Kembalian" prefWidth="115"/>
+                        <TableColumn fx:id="kolomNomor" text="No." prefWidth="45"/>
+                        <TableColumn fx:id="kolomWaktu" text="Waktu" prefWidth="125"/>
+                        <TableColumn fx:id="kolomMetode" text="Metode" prefWidth="90"/>
+                        <TableColumn fx:id="kolomTotal" text="Total" prefWidth="105"/>
+                        <TableColumn fx:id="kolomBayar" text="Bayar" prefWidth="105"/>
+                        <TableColumn fx:id="kolomKembalian" text="Kembalian" prefWidth="100"/>
                     </columns>
                 </TableView>
             </VBox>

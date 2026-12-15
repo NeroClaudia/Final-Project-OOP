@@ -14,7 +14,12 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Mengelola tabel PostgreSQL serta operasi baca/tulis produk dan transaksi.
+ * Semua query memakai {@link PreparedStatement} agar aman dari SQL injection.
+ */
 public class KasirDatabase {
+    /** Membuat tabel bila belum ada, lalu mengisi produk contoh. */
     public void siapkanDatabase() throws SQLException {
         try (Connection connection = KoneksiDatabase.bukaKoneksi();
              Statement statement = connection.createStatement()) {
@@ -33,6 +38,13 @@ public class KasirDatabase {
                         total NUMERIC(12, 2) NOT NULL,
                         pembayaran NUMERIC(12, 2) NOT NULL
                     )
+                    """);
+            // Kolom tambahan untuk metode pembayaran. ADD COLUMN IF NOT EXISTS membuat database
+            // lama tetap kompatibel; transaksi lama otomatis dianggap dibayar tunai.
+            statement.execute("""
+                    ALTER TABLE transaksi
+                        ADD COLUMN IF NOT EXISTS metode_pembayaran VARCHAR(30) NOT NULL DEFAULT 'Tunai',
+                        ADD COLUMN IF NOT EXISTS biaya_admin NUMERIC(12, 2) NOT NULL DEFAULT 0
                     """);
             statement.execute("""
                     CREATE TABLE IF NOT EXISTS detail_transaksi (
@@ -70,10 +82,21 @@ public class KasirDatabase {
         return produk;
     }
 
-    public long simpanTransaksi(List<ItemKeranjang> item, BigDecimal total, BigDecimal pembayaran)
+    /**
+     * Menyimpan transaksi beserta detail barangnya dalam satu transaksi database.
+     *
+     * @param item             daftar barang di keranjang
+     * @param metodePembayaran nama metode pembayaran yang dipakai
+     * @param biayaAdmin       biaya admin dari metode pembayaran
+     * @param total            total tagihan (subtotal barang + biaya admin)
+     * @param pembayaran       uang yang diterima dari pelanggan
+     * @return id transaksi yang baru dibuat
+     */
+    public long simpanTransaksi(List<ItemKeranjang> item, String metodePembayaran, BigDecimal biayaAdmin,
+                                BigDecimal total, BigDecimal pembayaran)
             throws SQLException {
         String transaksiSql = """
-                INSERT INTO transaksi (total, pembayaran) VALUES (?, ?)
+                INSERT INTO transaksi (metode_pembayaran, biaya_admin, total, pembayaran) VALUES (?, ?, ?, ?)
                 """;
         String detailSql = """
                 INSERT INTO detail_transaksi
@@ -86,8 +109,10 @@ public class KasirDatabase {
             try (PreparedStatement transaksi = connection.prepareStatement(
                     transaksiSql, Statement.RETURN_GENERATED_KEYS);
                  PreparedStatement detail = connection.prepareStatement(detailSql)) {
-                transaksi.setBigDecimal(1, total);
-                transaksi.setBigDecimal(2, pembayaran);
+                transaksi.setString(1, metodePembayaran);
+                transaksi.setBigDecimal(2, biayaAdmin);
+                transaksi.setBigDecimal(3, total);
+                transaksi.setBigDecimal(4, pembayaran);
                 transaksi.executeUpdate();
 
                 long transaksiId;
@@ -119,7 +144,11 @@ public class KasirDatabase {
 
     public List<Transaksi> ambilRiwayatTransaksi() throws SQLException {
         List<Transaksi> riwayat = new ArrayList<>();
-        String sql = "SELECT id, waktu, total, pembayaran FROM transaksi ORDER BY id DESC";
+        String sql = """
+                SELECT id, waktu, metode_pembayaran, biaya_admin, total, pembayaran
+                FROM transaksi
+                ORDER BY id DESC
+                """;
 
         try (Connection connection = KoneksiDatabase.bukaKoneksi();
              PreparedStatement statement = connection.prepareStatement(sql);
@@ -128,6 +157,8 @@ public class KasirDatabase {
                 riwayat.add(new Transaksi(
                         result.getLong("id"),
                         result.getTimestamp("waktu").toLocalDateTime(),
+                        result.getString("metode_pembayaran"),
+                        result.getBigDecimal("biaya_admin"),
                         result.getBigDecimal("total"),
                         result.getBigDecimal("pembayaran")
                 ));

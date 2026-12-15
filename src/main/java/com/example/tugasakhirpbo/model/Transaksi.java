@@ -3,15 +3,21 @@ package com.example.tugasakhirpbo.model;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/** Ringkasan satu transaksi penjualan yang dibaca dari database untuk halaman riwayat. */
 public class Transaksi {
     private final long id;
     private final LocalDateTime waktu;
+    private final String metodePembayaran;
+    private final BigDecimal biayaAdmin;
     private final BigDecimal total;
     private final BigDecimal pembayaran;
 
-    public Transaksi(long id, LocalDateTime waktu, BigDecimal total, BigDecimal pembayaran) {
+    public Transaksi(long id, LocalDateTime waktu, String metodePembayaran,
+                     BigDecimal biayaAdmin, BigDecimal total, BigDecimal pembayaran) {
         this.id = id;
         this.waktu = waktu;
+        this.metodePembayaran = metodePembayaran;
+        this.biayaAdmin = biayaAdmin;
         this.total = total;
         this.pembayaran = pembayaran;
     }
@@ -24,6 +30,15 @@ public class Transaksi {
         return waktu;
     }
 
+    public String getMetodePembayaran() {
+        return metodePembayaran;
+    }
+
+    public BigDecimal getBiayaAdmin() {
+        return biayaAdmin;
+    }
+
+    /** Total tagihan, yaitu subtotal barang ditambah biaya admin. */
     public BigDecimal getTotal() {
         return total;
     }

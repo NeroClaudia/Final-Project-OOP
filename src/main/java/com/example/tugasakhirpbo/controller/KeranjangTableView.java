@@ -10,21 +10,18 @@ import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.css.PseudoClass;
-import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.util.Duration;
 
-import java.math.BigDecimal;
 import java.util.List;
 
+/** Mengatur tabel keranjang: isi kolom, pilihan baris, dan sorotan item yang baru berubah. */
 final class KeranjangTableView {
     private static final PseudoClass BARIS_BARU = PseudoClass.getPseudoClass("baru");
 
     private final TableView<ItemKeranjang> table;
-    private final Label lblSubtotal;
-    private final Label lblTotal;
     private final PauseTransition jedaSorot = new PauseTransition(Duration.millis(600));
     private final ObjectProperty<ItemKeranjang> itemDisorot = new SimpleObjectProperty<>();
 
@@ -32,12 +29,8 @@ final class KeranjangTableView {
             TableView<ItemKeranjang> table,
             TableColumn<ItemKeranjang, String> kolomProduk,
             TableColumn<ItemKeranjang, Integer> kolomJumlah,
-            TableColumn<ItemKeranjang, String> kolomSubtotal,
-            Label lblSubtotal,
-            Label lblTotal) {
+            TableColumn<ItemKeranjang, String> kolomSubtotal) {
         this.table = table;
-        this.lblSubtotal = lblSubtotal;
-        this.lblTotal = lblTotal;
 
         kolomProduk.setCellValueFactory(data ->
                 new ReadOnlyStringWrapper(data.getValue().getProduk().getNama()));
@@ -61,11 +54,9 @@ final class KeranjangTableView {
         return table.getSelectionModel().getSelectedItem();
     }
 
-    void tampilkan(List<ItemKeranjang> item, BigDecimal total) {
+    void tampilkan(List<ItemKeranjang> item) {
         table.getItems().setAll(item);
         table.refresh();
-        lblSubtotal.setText(FormatRupiah.format(total));
-        lblTotal.setText(FormatRupiah.format(total));
     }
 
     void pilihDanSorot(ItemKeranjang item) {

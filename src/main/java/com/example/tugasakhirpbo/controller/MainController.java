@@ -3,6 +3,11 @@ package com.example.tugasakhirpbo.controller;
 import com.example.tugasakhirpbo.database.KasirDatabase;
 import com.example.tugasakhirpbo.model.ItemKeranjang;
 import com.example.tugasakhirpbo.model.Produk;
+import com.example.tugasakhirpbo.pembayaran.MetodePembayaran;
+import com.example.tugasakhirpbo.pembayaran.PembayaranDitolakException;
+import com.example.tugasakhirpbo.pembayaran.PembayaranKartuDebit;
+import com.example.tugasakhirpbo.pembayaran.PembayaranQris;
+import com.example.tugasakhirpbo.pembayaran.PembayaranTunai;
 import com.example.tugasakhirpbo.service.KeranjangBelanja;
 import com.example.tugasakhirpbo.util.FormatRupiah;
 import com.example.tugasakhirpbo.util.GayaDialog;
@@ -14,6 +19,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -25,6 +31,14 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 
+/**
+ * Controller jendela kasir utama.
+ *
+ * <p>Mengoordinasikan katalog produk, keranjang, pilihan metode pembayaran, dan penyimpanan
+ * transaksi. Metode pembayaran hanya dipegang lewat tipe interface {@link MetodePembayaran},
+ * sehingga perhitungan biaya admin, validasi, dan kembalian dijalankan secara polimorfik
+ * sesuai objek yang dipilih di ComboBox.</p>
+ */
 public class MainController {
     @FXML
     private TextField txtCari;
@@ -41,7 +55,11 @@ public class MainController {
     @FXML
     private TableColumn<ItemKeranjang, String> kolomSubtotal;
     @FXML
+    private ComboBox<MetodePembayaran> cmbMetode;
+    @FXML
     private Label lblSubtotal;
+    @FXML
+    private Label lblBiayaAdmin;
     @FXML
     private Label lblTotal;
     @FXML
@@ -57,9 +75,9 @@ public class MainController {
     @FXML
     private void initialize() {
         katalogProdukView = new KatalogProdukView(txtCari, gridProduk, this::tambahKeKeranjang);
-        keranjangTableView = new KeranjangTableView(
-                tableKeranjang, kolomProduk, kolomJumlah, kolomSubtotal, lblSubtotal, lblTotal);
-        txtBayar.textProperty().addListener((observable, lama, baru) -> perbaruiKembalian());
+        keranjangTableView = new KeranjangTableView(tableKeranjang, kolomProduk, kolomJumlah, kolomSubtotal);
+        siapkanMetodePembayaran();
+        txtBayar.textProperty().addListener((observable, lama, baru) -> perbaruiRingkasan());
 
         try {
             database.siapkanDatabase();
@@ -72,6 +90,34 @@ public class MainController {
         }
     }
 
+    /**
+     * Mengisi ComboBox dengan objek-objek berbeda yang sama-sama bertipe MetodePembayaran.
+     * Menambah metode baru cukup dengan menambahkan objeknya ke daftar ini.
+     */
+    private void siapkanMetodePembayaran() {
+        cmbMetode.getItems().setAll(
+                new PembayaranTunai(),
+                new PembayaranQris(),
+                new PembayaranKartuDebit());
+        cmbMetode.getSelectionModel().selectFirst();
+        cmbMetode.valueProperty().addListener((observable, lama, baru) -> sesuaikanInputPembayaran());
+        sesuaikanInputPembayaran();
+    }
+
+    /** Mengaktifkan kolom nominal hanya untuk metode yang membutuhkannya (tunai). */
+    private void sesuaikanInputPembayaran() {
+        MetodePembayaran metode = cmbMetode.getValue();
+        boolean butuhNominal = metode.butuhInputNominal();
+        txtBayar.setDisable(!butuhNominal);
+        if (butuhNominal) {
+            txtBayar.setPromptText("Contoh: 50000");
+        } else {
+            txtBayar.clear();
+            txtBayar.setPromptText("Otomatis pas tagihan");
+        }
+        perbaruiRingkasan();
+    }
+
     @FXML
     private void prosesPembayaran() {
         if (keranjang.isKosong()) {
@@ -79,27 +125,40 @@ public class MainController {
             return;
         }
 
-        BigDecimal pembayaran;
+        MetodePembayaran metode = cmbMetode.getValue();
+        BigDecimal subtotal = keranjang.getTotal();
+        BigDecimal biayaAdmin = metode.hitungBiayaAdmin(subtotal);
+        BigDecimal totalTagihan = metode.hitungTotalTagihan(subtotal);
+
+        BigDecimal nominalInput = null;
+        if (metode.butuhInputNominal()) {
+            try {
+                nominalInput = FormatRupiah.parse(txtBayar.getText());
+            } catch (NumberFormatException exception) {
+                tampilkanPesan(Alert.AlertType.WARNING, "Pembayaran tidak valid",
+                        "Masukkan nominal pembayaran, contoh: 50000 atau 50.000.");
+                return;
+            }
+        }
+
+        BigDecimal jumlahDibayar;
         try {
-            pembayaran = parseNominal(txtBayar.getText());
-        } catch (NumberFormatException exception) {
-            tampilkanPesan(Alert.AlertType.WARNING, "Pembayaran tidak valid",
-                    "Masukkan nominal pembayaran, contoh: 50000.");
+            // Pemanggilan polimorfik: aturan validasi berbeda untuk tunai dan digital.
+            jumlahDibayar = metode.prosesPembayaran(totalTagihan, nominalInput);
+        } catch (PembayaranDitolakException exception) {
+            tampilkanPesan(Alert.AlertType.WARNING, "Pembayaran ditolak", exception.getMessage());
             return;
         }
 
-        BigDecimal total = keranjang.getTotal();
-        if (pembayaran.compareTo(total) < 0) {
-            tampilkanPesan(Alert.AlertType.WARNING, "Pembayaran kurang",
-                    "Nominal pembayaran harus sama dengan atau lebih besar dari total.");
-            return;
-        }
-
         try {
-            long idTransaksi = database.simpanTransaksi(keranjang.getItem(), total, pembayaran);
-            BigDecimal kembalian = pembayaran.subtract(total);
+            long idTransaksi = database.simpanTransaksi(
+                    keranjang.getItem(), metode.getNama(), biayaAdmin, totalTagihan, jumlahDibayar);
+            BigDecimal kembalian = metode.hitungKembalian(totalTagihan, jumlahDibayar);
             tampilkanPesan(Alert.AlertType.INFORMATION, "Pembayaran berhasil",
-                    "Transaksi #" + idTransaksi + " tersimpan.\nKembalian: " + FormatRupiah.format(kembalian));
+                    "Transaksi #" + idTransaksi + " tersimpan.\n"
+                            + "Metode: " + metode.getNama() + "\n"
+                            + "Total: " + FormatRupiah.format(totalTagihan) + "\n"
+                            + "Kembalian: " + FormatRupiah.format(kembalian));
             kosongkanKeranjang();
             if (jendelaRiwayat != null && jendelaRiwayat.isShowing()) {
                 riwayatController.muatRiwayat();
@@ -184,22 +243,29 @@ public class MainController {
     }
 
     private void perbaruiKeranjang() {
-        keranjangTableView.tampilkan(keranjang.getItem(), keranjang.getTotal());
-        perbaruiKembalian();
+        keranjangTableView.tampilkan(keranjang.getItem());
+        perbaruiRingkasan();
     }
 
-    private void perbaruiKembalian() {
-        try {
-            BigDecimal pembayaran = parseNominal(txtBayar.getText());
-            lblKembalian.setText(FormatRupiah.format(
-                    pembayaran.subtract(keranjang.getTotal()).max(BigDecimal.ZERO)));
-        } catch (NumberFormatException exception) {
-            lblKembalian.setText(FormatRupiah.format(BigDecimal.ZERO));
+    /** Menghitung ulang subtotal, biaya admin, total, dan kembalian sesuai metode terpilih. */
+    private void perbaruiRingkasan() {
+        MetodePembayaran metode = cmbMetode.getValue();
+        BigDecimal subtotal = keranjang.getTotal();
+        BigDecimal totalTagihan = metode.hitungTotalTagihan(subtotal);
+
+        lblSubtotal.setText(FormatRupiah.format(subtotal));
+        lblBiayaAdmin.setText(FormatRupiah.format(metode.hitungBiayaAdmin(subtotal)));
+        lblTotal.setText(FormatRupiah.format(totalTagihan));
+
+        BigDecimal kembalian = BigDecimal.ZERO;
+        if (metode.butuhInputNominal()) {
+            try {
+                kembalian = metode.hitungKembalian(totalTagihan, FormatRupiah.parse(txtBayar.getText()));
+            } catch (NumberFormatException exception) {
+                // Nominal belum lengkap atau tidak valid: kembalian tetap Rp0.
+            }
         }
-    }
-
-    private BigDecimal parseNominal(String nominal) {
-        return new BigDecimal(nominal.trim().replace(",", "."));
+        lblKembalian.setText(FormatRupiah.format(kembalian));
     }
 
     private void kosongkanKeranjang() {

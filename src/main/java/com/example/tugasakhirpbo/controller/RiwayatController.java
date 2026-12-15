@@ -16,6 +16,7 @@ import javafx.scene.control.TableView;
 import java.sql.SQLException;
 import java.time.format.DateTimeFormatter;
 
+/** Controller jendela riwayat: daftar transaksi dan detail barang dari transaksi terpilih. */
 public class RiwayatController {
     @FXML
     private TableView<Transaksi> tableTransaksi;
@@ -23,6 +24,8 @@ public class RiwayatController {
     private TableColumn<Transaksi, Long> kolomNomor;
     @FXML
     private TableColumn<Transaksi, String> kolomWaktu;
+    @FXML
+    private TableColumn<Transaksi, String> kolomMetode;
     @FXML
     private TableColumn<Transaksi, String> kolomTotal;
     @FXML
@@ -50,6 +53,7 @@ public class RiwayatController {
         kolomNomor.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue().getId()));
         kolomWaktu.setCellValueFactory(data ->
                 new ReadOnlyStringWrapper(data.getValue().getWaktu().format(formatWaktu)));
+        kolomMetode.setCellValueFactory(data -> new ReadOnlyStringWrapper(data.getValue().getMetodePembayaran()));
         kolomTotal.setCellValueFactory(data ->
                 new ReadOnlyStringWrapper(FormatRupiah.format(data.getValue().getTotal())));
         kolomBayar.setCellValueFactory(data ->
@@ -87,7 +91,10 @@ public class RiwayatController {
         }
 
         try {
-            lblJudulDetail.setText("Detail Transaksi #" + transaksi.getId());
+            String admin = transaksi.getBiayaAdmin().signum() > 0
+                    ? " (biaya admin " + FormatRupiah.format(transaksi.getBiayaAdmin()) + ")" : "";
+            lblJudulDetail.setText("Detail Transaksi #" + transaksi.getId()
+                    + " • " + transaksi.getMetodePembayaran() + admin);
             tableDetail.getItems().setAll(database.ambilDetailTransaksi(transaksi.getId()));
         } catch (SQLException exception) {
             tampilkanError("Detail transaksi gagal dimuat", exception);
